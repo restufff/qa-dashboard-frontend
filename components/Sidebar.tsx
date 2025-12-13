@@ -1,77 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useProjects } from "@/hooks/useProjects";
+import { useParams } from "next/navigation";
 
 export default function Sidebar() {
-  const pathname = usePathname();
-  const { projects } = useProjects();
+  const params = useParams();
+  const projectId = params?.id;
+
+  // ⛔ Jangan render sidebar kalau projectId belum ada
+  if (!projectId) return null;
 
   return (
-    <aside className="w-72 bg-slate-950 border-r border-slate-800 flex flex-col">
-      {/* Header */}
-      <div className="px-4 py-4 border-b border-slate-800">
-        <h1 className="text-lg font-semibold">QOps Dashboard</h1>
-        <p className="text-xs text-slate-400">Robot + Load Testing Intelligence</p>
-      </div>
+    <aside className="w-64 bg-slate-900 text-white h-screen p-5 flex flex-col gap-4">
+      <div className="text-xl font-bold mb-4">QOps</div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2 py-4 space-y-4">
-        {/* Overview Link */}
-        <Link
-          href="/"
-          className={`block rounded-md px-3 py-2 text-sm ${
-            pathname === "/" ? "bg-slate-800 text-white" : "text-slate-300"
-          }`}
-        >
-          Overview
-        </Link>
+      <Link href={`/projects/${projectId}`} className="hover:text-blue-300">
+        Dashboard
+      </Link>
 
-        {/* Section title */}
-        <p className="px-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-          Projects
-        </p>
+      <Link
+        href={`/projects/${projectId}/test-cases`}
+        className="hover:text-blue-300"
+      >
+        Test Cases
+      </Link>
 
-        {/* Project list */}
-        {projects.map((project) => {
-          const isProjectActive =
-            pathname.startsWith(`/projects/${project.id}`) &&
-            !pathname.includes("runs");
+      <Link
+        href={`/projects/${projectId}/test-runs`}
+        className="hover:text-blue-300"
+      >
+        Test Runs
+      </Link>
 
-          const isRunActive = pathname.startsWith(
-            `/projects/${project.id}/runs`
-          );
-
-          return (
-            <div key={project.id} className="space-y-1">
-              {/* Project main link */}
-              <Link
-                href={`/projects/${project.id}`}
-                className={`block rounded-md px-3 py-2 text-sm truncate ${
-                  isProjectActive
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                {project.name}
-              </Link>
-
-              {/* Submenu: Run History */}
-              <Link
-                href={`/projects/${project.id}/runs`}
-                className={`ml-4 block rounded-md px-3 py-1 text-xs truncate ${
-                  isRunActive
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-500 hover:text-slate-300"
-                }`}
-              >
-                🧪 Run History
-              </Link>
-            </div>
-          );
-        })}
-      </nav>
+      <Link
+        href={`/projects/${projectId}/load-tests`}
+        className="hover:text-blue-300"
+      >
+        Load Tests
+      </Link>
     </aside>
   );
 }

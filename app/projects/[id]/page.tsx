@@ -1,22 +1,38 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useProjectSummary } from "@/hooks/useProjectSummary";
-import ProjectSummaryCards from "@/components/ProjectSummaryCards";
+import Link from "next/link";
+import { useTestCases } from "@/hooks/useTestCases";
+import TestCaseTable from "@/components/TestCaseTable";
 
-export default function ProjectDetailPage() {
-  const params = useParams<{ id: string }>();
-  const projectId = Number(params.id);
+export default function TestCasesPage() {
+  const params = useParams();
+  const projectId = Number(params?.id);
 
-  const { summary, isLoading, isError } = useProjectSummary(projectId);
+  // ⛔ Guard ID
+  if (!projectId) {
+    return <div className="p-6">Invalid project</div>;
+  }
+
+  const { testCases, isLoading, isError } = useTestCases(projectId);
+
+  if (isLoading) return <div className="p-6">Loading test cases...</div>;
+  if (isError) return <div className="p-6">Failed to load test cases</div>;
 
   return (
-    <div className="p-6 space-y-4">
-      <h2 className="text-xl font-semibold">Project #{projectId}</h2>
+    <div className="p-6 space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-xl font-semibold">Test Case Repository</h1>
 
-      {isLoading && <p>Loading...</p>}
-      {isError && <p className="text-red-400">Error loading summary</p>}
-      {summary && <ProjectSummaryCards summary={summary} />}
+        <Link
+          href={`/projects/${projectId}/test-cases/new`}
+          className="bg-blue-600 text-white px-4 py-2 rounded"
+        >
+          + New Test Case
+        </Link>
+      </div>
+
+      <TestCaseTable cases={testCases} projectId={projectId} />
     </div>
   );
 }
