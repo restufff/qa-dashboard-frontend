@@ -15,7 +15,7 @@ async function fetcher(url: string) {
 
 export function useProjects() {
   const { data, error, isLoading, mutate } = useSWR(
-    API ? `${API}/projects/` : null,
+    API ? `${API}/projects` : null,
     fetcher
   );
 
@@ -30,7 +30,7 @@ export function useProjects() {
 export async function createProject(payload: { name: string; description?: string }) {
   if (!API) throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
 
-  const res = await fetch(`${API}/projects/`, {
+  const res = await fetch(`${API}/projects`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
